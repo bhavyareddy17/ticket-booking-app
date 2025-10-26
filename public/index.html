@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Booking App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f4; }
+    h1 { color: #333; }
+    button { padding: 8px 12px; background: #007bff; color: #fff; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🎟️ Ticket Booking Application</h1>
+  <div id="tickets"></div>
+
+  <script>
+    async function fetchTickets() {
+      const res = await fetch('/api/tickets');
+      const data = await res.json();
+      const div = document.getElementById('tickets');
+      div.innerHTML = data.map(t => `
+        <div>
+          <h3>${t.name}</h3>
+          <p>Available: ${t.available}</p>
+          <button onclick="book(${t.id})" ${t.available === 0 ? 'disabled' : ''}>Book</button>
+        </div>
+      `).join('<hr>');
+    }
+
+    async function book(id) {
+      const res = await fetch('/api/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      const result = await res.json();
+      alert(result.message);
+      fetchTickets();
+    }
+
+    fetchTickets();
+  </script>
+</body>
+</html>
